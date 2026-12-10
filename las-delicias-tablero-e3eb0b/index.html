@@ -151,7 +151,7 @@ tr.done{opacity:.55}
 <div class="toast" id="toast" hidden></div>
 <script>
 {
-const API=''; /* URL del script de Google (termina en /exec) */
+const API='https://script.google.com/macros/s/AKfycbwS6vX3OKFzEqO1tffMZ2QNpjfXrqhhk6I_CjfFFI1VkX56LsMpoLE7LuNqVFmAGQfx/exec'; /* URL del script de Google (termina en /exec) */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -601,7 +601,9 @@ async function boot(throwErr){
   Object.keys(store).forEach(id=>{if(!seen.has(id)&&!dirty.has(col+'/'+id))delete store[id]});
   S.loaded[k]=true;soft()});
  sync('hitos',S.hitos,'h');sync('tareas',S.tareas,'t');sync('reportes',S.reportes,'r');
- await db.pull();setInterval(()=>{if(!document.hidden&&!dirty.size)db.pull()},30000);
+ await db.pull();
+ if(S.admin&&!S.cfg?.plano){S.cfg={...(S.cfg||{}),plano:{assetId:'1CnqMeo1UeWlfynBQjrcFHYku1pp-F1Ke',w:6460,h:2815},aerea:S.cfg?.aerea||{assetId:'1za3ajY4PsimjjgdQt7d9XPFiNXByAon6',w:3600,h:1569}};saveCfg();soft()}
+ setInterval(()=>{if(!document.hidden&&!dirty.size)db.pull()},30000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dirty.size)db.pull()});
 }
 S.clave=LS.get('agua.clave')||'';
