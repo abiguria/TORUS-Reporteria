@@ -16,3 +16,4 @@ Se actualiza desde la bitácora de obra con el botón **Publicar en sitio**.
 | Proyecto | Carpeta |
 |---|---|
 | Remodelación Dunkin' Pasaje Rubio | `pasaje-rubio-7k4m/` |
+| Las Delicias Agua | `las-delicias-agua-8f33/` |
