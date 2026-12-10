@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Seguimiento agua Las Delicias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: obra seria y clara, como una lámina de planos con su cuadro de avance.
+   IDEA: la lámina de un plano de instalaciones: plano arriba, cronograma como tabla de la lámina.
+   PICTURE: el plano base con hitos numerados en círculos de color según estado.
+   COLOUR and TYPE: banda negra TORUS, naranja TORUS como acento, azul agua como apoyo; Archivo + IBM Plex.
+   LAYOUT: banda, pestañas, plano a ancho completo, Gantt debajo; pendientes en pestaña aparte. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#F2F3F4,#111214);--sf:light-dark(#fff,#1A1C1F);--ink:light-dark(#111214,#ECEDEF);--mu:light-dark(#5D636B,#9BA1A8);
+ --ln:light-dark(#D9DCE0,#2E3136);--so:light-dark(#E8EAEC,#24272B);--acc:#E0561C;--wat:light-dark(#1B6FA8,#5AA9DE);--wat-bg:light-dark(#E3EFF8,#16283A);
+ --ok:light-dark(#2E7A4E,#5DBB83);--ok-bg:light-dark(#E2F1E8,#1C3326);--cr:light-dark(#BF2F2A,#F0716B);--cr-bg:light-dark(#F9E3E1,#3A1E1D);--wa:light-dark(#A86A12,#E0A445);--wa-bg:light-dark(#FBF0DC,#3A2D14);
+ --fd:"Archivo","Arial Narrow",Arial,sans-serif;--fb:"IBM Plex Sans",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,monospace;--r:6px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--fb);overflow-x:clip}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.mast{background:#111214;color:#F4F4F4}
+.mast .wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-block:16px}
+.mast h1{font:700 clamp(20px,3vw,28px)/1.1 var(--fd);font-stretch:85%;margin:0;flex:1}
+.mast small{display:block;font:400 13px var(--fb);opacity:.7;margin-top:3px}
+.save{font:12px var(--fm);opacity:.75}.save.err{color:#FF8A80;opacity:1}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--ln);overflow-x:auto;margin-top:10px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;padding:12px 16px;cursor:pointer;font-weight:600;color:var(--mu);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;min-height:44px}
+.tab{display:inline-flex;align-items:center;gap:8px;border-radius:var(--r) var(--r) 0 0}
+.tab::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--tc)}
+[data-tab=info]{--tc:var(--wat);--tb:var(--wat-bg)}[data-tab=reportar]{--tc:var(--acc);--tb:light-dark(#FCE7DD,#3A2216)}[data-tab=tareas]{--tc:var(--wa);--tb:var(--wa-bg)}
+.tab[aria-selected=true]{color:var(--tc);background:var(--tb);border-bottom-color:var(--tc)}
+#app[data-tab] .sec{border-top:4px solid var(--tc)}#app[data-tab] .sec .sec{border-top-width:1px;border-top-color:var(--ln)}
+.tab .n{font:500 12px var(--fm);margin-left:5px}
+.pane{padding-block:18px 70px;display:flex;flex-direction:column;gap:18px}
+.sec{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+.sh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sh h2{font:700 20px/1.1 var(--fd);font-stretch:85%;margin:0;flex:1}
+.note{font-size:13px;color:var(--mu);margin:0}
+.lbl{font-size:12px;color:var(--mu);font-weight:600}
+.btn{border:1px solid var(--ln);background:var(--sf);border-radius:var(--r);padding:9px 14px;cursor:pointer;font-weight:500;min-height:40px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sm{padding:5px 10px;min-height:32px;font-size:13px}.btn.dan{color:var(--cr)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:8px 10px;width:100%;font-size:16px}
+input[disabled],select[disabled],textarea[disabled]{background:var(--so);opacity:1}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap;background:var(--so)}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-ok{background:var(--ok-bg);color:var(--ok)}.s-run{background:var(--wat-bg);color:var(--wat)}.s-late{background:var(--cr-bg);color:var(--cr)}.s-wait{color:var(--mu)}
+.int{background:var(--wa-bg);color:var(--wa)}
+/* plano */
+.pz{overflow:auto;border:1px solid var(--ln);border-radius:var(--r);background:var(--so);max-height:78vh;overscroll-behavior:contain}
+.plan{position:relative;min-width:100%;user-select:none;-webkit-user-select:none}
+.zbar{display:flex;gap:6px;align-items:center}.zbar .btn{min-width:40px;justify-content:center}.zbar output{font:600 13px var(--fm);min-width:48px;text-align:center}
+.car{position:relative}.car .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(17,18,20,.72);color:#fff;font:700 26px/1 var(--fd);cursor:pointer;z-index:3;display:grid;place-items:center;padding:0 0 4px}.car .prev{left:10px}.car .next{right:22px}
+.dots{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;z-index:3}.dots span{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(0,0,0,.4)}.dots span.on{background:var(--acc)}
+.pimg{animation:fd .35s ease;}@keyframes fd{from{opacity:.25}}@media(prefers-reduced-motion:reduce){.pimg{animation:none}}
+.pimg{width:100%;background:center/100% 100% no-repeat;pointer-events:none}
+.shield{position:absolute;inset:0;-webkit-touch-callout:none}
+.plan,.pz,.shot,.lb{-webkit-touch-callout:none}
+@media print{.plan,.shot,.lb{visibility:hidden}}
+.plan.placing{cursor:crosshair;outline:3px dashed var(--acc);outline-offset:-3px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;font:700 14px var(--fd);color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35);padding:0}
+.pin.ok{background:var(--ok)}.pin.run{background:var(--wat)}.pin.late{background:var(--cr)}.pin.wait{background:#7A8088}
+.pin[aria-current=true]{outline:3px solid var(--acc);outline-offset:2px}
+.ph{aspect-ratio:16/7;display:grid;place-items:center;text-align:center;padding:24px;border:2px dashed var(--ln);border-radius:var(--r);background:repeating-linear-gradient(0deg,transparent 0 23px,var(--so) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,var(--so) 23px 24px)}
+.ph b{display:block;font:700 22px var(--fd);font-stretch:85%;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden}
+.kpis>div{background:var(--sf);padding:12px 14px}
+.big{font:800 clamp(24px,4vw,32px)/1 var(--fd);font-variant-numeric:tabular-nums;display:block;margin-top:4px}
+.big small{font-size:14px;color:var(--mu);font-weight:600}
+/* gantt */
+.gt{display:grid;grid-template-columns:minmax(180px,300px) 1fr;border-top:1px solid var(--ln)}
+.gr{display:contents}
+.gl{padding:9px 10px 9px 0;border-bottom:1px solid var(--so);display:flex;gap:9px;align-items:flex-start;cursor:pointer;text-align:left;background:none;border-left:0;border-right:0;border-top:0;width:100%}
+.gl .num{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px var(--fd)}
+.gl b{display:block;font-weight:600;line-height:1.3}.gl span{font-size:12.5px;color:var(--mu)}
+.gc{position:relative;border-bottom:1px solid var(--so);min-height:52px}
+.gh{position:relative;height:26px;border-bottom:1px solid var(--ln)}
+.tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--so);font:11px var(--fm);color:var(--mu);padding-left:4px;white-space:nowrap}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);z-index:1}
+.bar{position:absolute;top:50%;height:18px;transform:translateY(-50%);border-radius:3px;background:var(--so);border:1px solid var(--ln);overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0}
+.bar.ok i{background:var(--ok)}.bar.run i{background:var(--wat)}.bar.late i{background:var(--cr)}.bar.wait i{background:#7A8088}.bar.amb i{background:var(--wa)}.bar.pend{background:transparent;border:1.5px dashed var(--mu)}
+.gl.sub{padding-left:22px}.gl.sub b{font-weight:500}.gc.sub,.gl.sub{background:transparent}
+.bn{display:flex;flex-direction:column;gap:6px}.bn>div{display:grid;grid-template-columns:minmax(120px,200px) 1fr 170px;gap:10px;align-items:center;font-size:14px}
+.meter{height:12px;background:var(--so);border-radius:2px;position:relative;overflow:hidden}.meter i{position:absolute;inset:0 auto 0 0;background:var(--wat)}.meter b{position:absolute;inset:0 auto 0 0;background:var(--cr)}
+.ext{position:absolute;top:50%;height:10px;transform:translateY(-50%);background:repeating-linear-gradient(45deg,var(--cr) 0 4px,transparent 4px 8px);opacity:.75}
+.pct{position:absolute;top:50%;transform:translateY(-50%);font:600 12px var(--fm);white-space:nowrap}
+.gsel .gl,.gsel .gc{background:var(--wat-bg)}
+/* detalle */
+.det{border-color:var(--ink)}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.f{display:flex;flex-direction:column;gap:4px}
+.rng{display:flex;gap:10px;align-items:center}.rng input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none;height:36px}
+.rng output{font:700 20px var(--fd);width:64px;text-align:right}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.shot{border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;background:var(--sf)}
+.shot .im{aspect-ratio:4/3;background:var(--so) center/cover no-repeat;cursor:zoom-in}
+.shot p{margin:0;padding:6px 8px;font-size:12.5px}
+.drop{border:1.5px dashed var(--ln);border-radius:var(--r);padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.drop:hover{border-color:var(--acc)}.drop input{position:absolute;width:1px;height:1px;opacity:0}
+/* tablas */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;color:var(--mu);text-align:left;font-weight:600;padding:7px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--so);vertical-align:top}
+td input,td select,td textarea{font-size:14px;padding:6px 8px}
+tr.done{opacity:.55}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.form{max-width:640px;width:100%;margin-inline:auto}
+.form .f{gap:6px}.form .lbl{font-size:14px;color:var(--ink)}
+.cam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:110px;border:2px dashed var(--wat);border-radius:var(--r);background:var(--wat-bg);color:var(--wat);cursor:pointer;text-align:center;padding:14px}
+.cam b{font:700 19px var(--fd);font-stretch:90%}.cam input{position:absolute;width:1px;height:1px;opacity:0}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.thumbs div{position:relative;aspect-ratio:1;border-radius:4px;background:var(--so) center/cover no-repeat}
+.thumbs button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;padding:0}
+.btn.big{min-height:52px;font-size:17px;justify-content:center;width:100%}
+.log{display:flex;flex-direction:column;gap:8px}
+.log>div{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--so);padding-bottom:8px}
+.log .tx{flex:1}
+.empty{padding:28px;text-align:center;color:var(--mu)}.empty b{display:block;font:700 19px var(--fd);color:var(--ink);margin-bottom:4px}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.lb .im{width:min(92vw,1100px);height:80vh;background:center/contain no-repeat}
+.lb p{color:#eee;text-align:center;margin:10px auto 0;max-width:720px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r);font-size:14px;z-index:60;max-width:calc(100% - 32px)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+@media(max-width:700px){.gt{grid-template-columns:1fr}.gh{display:none}.gl{border-bottom:0;padding-bottom:0}.gc{min-height:34px}.gc .tick{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mu);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="mast"><div class="wrap">
+  <h1>Sistema alterno de agua · Las Delicias<small>Seguimiento de hitos, avance y pendientes · TORUS</small></h1>
+  <span class="save" id="save"></span><button class="btn sm" id="salir" hidden style="margin-inline-start:8px;background:transparent;color:#fff;border-color:rgba(255,255,255,.45)">Salir</button>
+</div></header>
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="info" aria-selected="true">Información</button>
+    <button class="tab" role="tab" data-tab="reportar" aria-selected="false">Reportar avance</button>
+    <button class="tab" role="tab" data-tab="tareas" aria-selected="false">Tareas y pendientes <span class="n" id="nT"></span></button>
+  </div>
+  <div id="app" class="pane"><div class="empty"><span class="spin"></span> Cargando el tablero…</div></div>
+</div>
+<div class="lb" id="lb" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+const API=''; /* URL del script de Google (termina en /exec) */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const D=s=>s?new Date(s+'T12:00:00'):null;
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fmt=s=>{if(!s)return'—';const d=D(s);return pad(d.getDate())+' '+MES[d.getMonth()]+' '+d.getFullYear()};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,3800)}
+function setSave(m,e){const s=$('#save');s.textContent=m;s.classList.toggle('err',!!e)}
+
+const ACTORES=[
+ {key:'prisma',nombre:'Prisma Inversiones, S.A.',org:'',drive:'1teY4ixKCS2w2ObCjqJL-Tam_NsVyvkWS'},
+ {key:'mireya',nombre:'Mireya/Cayo',org:'',drive:'1MbGGtJKJkuW-lus4bCDYMWctlPGkcNUq'},
+ {key:'adolfo',nombre:'Adolfo',org:'',drive:'1gdv_LuH7b-tGs7l4rPcX_rKzk2MRPDls'},
+ {key:'jorge',nombre:'Jorge Mario Menendez',org:'',drive:'1gw1TPnjTEKV6Ze9pkdkG-wsYpW-7IkSa'},
+ {key:'otro',nombre:'Integrante por definir',org:'',drive:'1AW7T7PfeDuIdfD77JHg0OsAi-RTB_hC7'}];
+const DRIVE_ROOT='1p0YSAI-8y_80OHSZYqQsFw1FehCZl-mB';
+const GD='Google Drive';
+const ESTADOS=['Por iniciar','En investigación','En proceso','En espera de tercero','Resuelto','Cancelado'];
+const norm=t=>t.estado==='Abierto'?'Por iniciar':t.estado==='Cerrado'?'Resuelto':(t.estado||'Por iniciar');
+const cerrada=t=>['Resuelto','Cancelado'].includes(norm(t));
+const estSel=(t,W)=>`<select data-f="t.${esc(t.id)}.estado"${W}>${ESTADOS.map(x=>`<option${x===norm(t)?' selected':''}>${x}</option>`).join('')}</select>`;
+function proy(h){return[h.fin,...tList().filter(t=>t.hito===h.id&&!cerrada(t)&&t.fecha).map(t=>t.fecha)].filter(Boolean).sort().pop()||''}
+function ruta(){
+ const hs=hList().map(h=>{const p=proy(h);const op=tList().filter(t=>t.hito===h.id&&!cerrada(t)&&t.fecha).sort((a,b)=>b.fecha.localeCompare(a.fecha));return{h,p,drv:op[0]||null}});
+ const fin=hs.map(x=>x.p).filter(Boolean).sort().pop()||'',crit=new Set();
+ for(const t of tList())if(!cerrada(t)&&why(t,fin))crit.add(t.id);
+ return{fin,crit,hs};
+}
+function why(t,fin){
+ if(cerrada(t))return'';const h=S.hitos[t.hito],d=S.tareas[t.depende];
+ if(t.fecha&&t.fecha<today())return'vencida';
+ if(d&&!cerrada(d)&&d.fecha&&t.fecha&&d.fecha>t.fecha)return'su dependencia termina después';
+ if(h&&t.fecha&&h.fin&&t.fecha>h.fin)return'atrasa el hito '+h.num;
+ fin=fin??hList().map(proy).filter(Boolean).sort().pop();
+ if(h&&t.fecha&&fin&&t.fecha===fin)return'define el cierre';
+ return'';
+}
+const S={db:null,assets:null,mcp:null,canWrite:false,admin:false,cfg:null,hitos:{},tareas:{},reportes:{},loaded:{cfg:false,h:false,t:false},
+ rf:{actor:LS.get('agua.yo')||'',hito:'',avance:null,fin:'',nota:'',pend:'',pendActor:'',files:[]},
+ tab:LS.get('tab.agua')||'info',zoom:1,slide:LS.get('agua.slide')||'plano',nt:{texto:'',para:'',fecha:'',hito:'',estado:'Por iniciar'},sel:null,placing:null,filtro:'abiertas',busy:{}};
+const dirty=new Set(),timers={},chains={};
+const actores=()=>S.cfg?.actores?.length?S.cfg.actores:ACTORES;
+const aName=k=>{const a=actores().find(x=>x.key===k);return a?a.nombre+(a.org?' ('+a.org+')':''):'Sin asignar'};
+const hList=()=>Object.values(S.hitos).sort((a,b)=>(a.num||0)-(b.num||0));
+const tList=()=>Object.values(S.tareas).sort((a,b)=>(a.fecha||'9').localeCompare(b.fecha||'9'));
+const PIX='data:image/gif;base64,R0lGODlhAQABAAAAACw=',IMG={},IPEND={};
+function blob(id){if(!id)return PIX;if(IMG[id])return IMG[id];if(!IPEND[id])IPEND[id]=loadId(id).then(u=>{IMG[id]=u;soft()}).catch(()=>{delete IPEND[id]});return PIX}
+async function loadId(id){const key='https://agua.local/img/'+id;let c=null;try{c=await caches.open('agua-img');const hit=await c.match(key);if(hit)return URL.createObjectURL(await hit.blob())}catch(e){}
+ const r=await api('img',{id});const bl=await (await fetch('data:'+r.mime+';base64,'+r.b64)).blob();try{c&&await c.put(key,new Response(bl))}catch(e){}return URL.createObjectURL(bl)}
+function est(h){const p=+h.avance||0;if(p>=100)return['ok','Completado'];if(h.fin&&h.fin<today())return['late','Atrasado'];if(p>0)return['run','En curso'];return['wait','Por iniciar']}
+const actSel=(v,f,W,ph='Responsable…',at)=>`<select ${at||`data-f="${f}"`}${W}><option value="">${ph}</option>${actores().map(a=>`<option value="${esc(a.key)}"${a.key===v?' selected':''}>${esc(a.nombre)}</option>`).join('')}</select>`;
+
+function save(col,id,get,delay=600){
+ if(!S.db||!S.canWrite)return;const p=col+'/'+id;dirty.add(p);clearTimeout(timers[p]);setSave('Guardando…');
+ timers[p]=setTimeout(()=>{timers[p]=null;const data=clone(get());
+  chains[p]=(chains[p]||Promise.resolve()).then(()=>S.db.doc(p).set(data))
+  .then(()=>{if(!timers[p])dirty.delete(p);setSave('Guardado '+new Date().toLocaleTimeString('es-GT',{hour:'2-digit',minute:'2-digit'}))})
+  .catch(e=>{if(!timers[p])dirty.delete(p);if(e?.code==='invalid_argument'||e?.code==='permission_denied'){S.canWrite=false;setSave('Solo lectura',true);toast('Tu acceso a este tablero es de solo lectura.');render()}else{setSave('No se guardó',true);toast('No se pudo guardar. Revisa la conexión.')}})},delay)}
+const saveH=h=>save('hitos',h.id,()=>h),saveT=t=>save('tareas',t.id,()=>t),saveCfg=()=>save('config','proyecto',()=>S.cfg);
+
+let need=false;
+const typing=()=>{const a=document.activeElement;return a&&$('#app').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=='range'&&a.type!=='checkbox'};
+function soft(){if(typing()){need=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(need&&!typing()){need=false;render()}},0));
+
+function render(){
+ document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));$('#app').dataset.tab=S.tab;
+ const ab=tList().filter(t=>!cerrada(t)).length;$('#nT').textContent=ab||'';
+ const app=$('#app');
+ if(!API){app.innerHTML=`<div class="sec"><div class="empty"><b>El tablero aún no está conectado</b>TORUS está terminando de instalarlo.</div></div>`;return}
+ if(!S.db&&S.clave&&!S.busy.login){app.innerHTML=`<div class="empty"><span class="spin"></span> Cargando el tablero…</div>`;return}
+ if(!S.db){app.innerHTML=`<section class="sec form" style="max-width:420px;margin:24px auto"><h2>Entrar al tablero</h2><p class="note">Escribe la clave que te dio TORUS. Se queda guardada en este teléfono.</p><form id="login"><input id="clave" type="password" autocomplete="current-password" placeholder="Clave" style="width:100%;margin:10px 0" required><button class="btn pri" type="submit"${S.busy.login?' disabled':''}>${S.busy.login?'<span class="spin"></span> Entrando…':'Entrar'}</button></form></section>`;return}
+ if(!S.loaded.cfg||!S.loaded.h||!S.loaded.t)return;
+ const y=scrollY,pz0=$('#pz'),ps=pz0?[pz0.scrollLeft,pz0.scrollTop]:null;app.innerHTML=S.tab==='tareas'?paneTareas():S.tab==='reportar'?paneReportar():paneInfo();scrollTo(0,y);const pz1=$('#pz');if(pz1&&ps){pz1.scrollLeft=ps[0];pz1.scrollTop=ps[1]}
+}
+
+/* ===== Información: plano + Gantt ===== */
+function paneInfo(){
+ const hs=hList(),W=S.canWrite?'':' disabled';
+ const plano=S.cfg?.plano;
+ const prom=hs.length?hs.reduce((a,h)=>a+(+h.avance||0),0)/hs.length:0;
+ const late=hs.filter(h=>est(h)[0]==='late').length,done=hs.filter(h=>est(h)[0]==='ok').length;
+ const fin=ruta().fin;
+ const sel=S.hitos[S.sel];
+ const SL=[{k:'plano',l:'Plano base'},{k:'aerea',l:'Foto aérea actual'}].filter(x=>x.k==='plano'||S.cfg?.aerea);
+ if(!SL.some(x=>x.k===S.slide))S.slide='plano';
+ const cur=S.cfg?.[S.slide],nom=S.slide==='aerea'?'foto aérea':'plano';
+ return `
+ <section class="sec">
+  <div class="sh"><h2>${S.slide==='aerea'?'Foto aérea actual':'Plano base'} e hitos</h2>
+   ${SL.length>1?`<div class="filters" role="tablist" aria-label="Vista">${SL.map(x=>`<button class="btn sm" role="tab" data-a="slide" data-v="${x.k}" aria-pressed="${S.slide===x.k}" aria-selected="${S.slide===x.k}">${x.l}</button>`).join('')}</div>`:''}
+   ${S.owner?`<label class="btn sm" for="planoIn">${S.busy.plano?'<span class="spin"></span> Subiendo…':cur?'Cambiar '+nom:'Subir '+nom}</label><input type="file" id="planoIn" accept="image/*" hidden>${!S.cfg?.aerea?`<label class="btn sm" for="aereaIn">Subir foto aérea</label><input type="file" id="aereaIn" accept="image/*" hidden>`:''}`:''}</div>
+  ${S.placing?`<p class="note"><b style="color:var(--acc)">Toca el plano donde va el hito ${esc(S.hitos[S.placing]?.num)}.</b> <button class="btn sm" data-a="cancelPlace">Cancelar</button></p>`:''}
+  ${plano?`<div class="zbar"><span class="note" style="flex:1">Acerca con los botones, doble toque o pellizcando con dos dedos. Arrastra para moverte.</span><button class="btn sm" data-a="zoom" data-v="-1" aria-label="Alejar">−</button><output id="zv">${Math.round(S.zoom*100)}%</output><button class="btn sm" data-a="zoom" data-v="1" aria-label="Acercar">+</button><button class="btn sm" data-a="zoom" data-v="0">Ajustar</button></div>
+  <div class="car"><div class="pz" id="pz"><div class="plan${S.placing?' placing':''}" id="plan" style="width:${S.zoom*100}%"><div class="pimg" role="img" aria-label="${S.slide==='aerea'?'Foto aérea del estado actual':'Plano base del sistema alterno de agua'}" style="background-image:url('${esc(blob((cur||plano).assetId))}');aspect-ratio:${+plano.w||16}/${+plano.h||7}"></div><div class="shield"></div>
+    ${hs.filter(h=>h.x!=null).map(h=>{const[c,l]=est(h);return`<button class="pin ${c}" style="left:${+h.x}%;top:${+h.y}%" data-a="sel" data-id="${esc(h.id)}" aria-current="${S.sel===h.id}" title="${esc(h.num+'. '+h.titulo+' · '+l+' · '+(+h.avance||0)+'%')}">${esc(h.num)}</button>`}).join('')}</div></div>
+  ${SL.length>1?`<button class="nav prev" data-a="slideStep" data-v="-1" aria-label="Anterior">‹</button><button class="nav next" data-a="slideStep" data-v="1" aria-label="Siguiente">›</button><div class="dots">${SL.map(x=>`<span${S.slide===x.k?' class="on"':''}></span>`).join('')}</div>`:''}</div>`
+  :`<div class="ph"><div><b>Aquí va el plano base</b>${S.owner?'Sube una imagen del plano (JPG o PNG). Luego ubica cada hito tocando el plano.':'TORUS cargará el plano con los hitos del proyecto.'}</div></div>`}
+  <div class="kpis">
+   <div><span class="lbl">Avance promedio</span><span class="big">${prom.toFixed(0)}<small>%</small></span></div>
+   <div><span class="lbl">Hitos completados</span><span class="big">${done}<small> de ${hs.length}</small></span></div>
+   <div><span class="lbl">Hitos atrasados</span><span class="big" style="${late?'color:var(--cr)':''}">${late}</span></div>
+   <div><span class="lbl">Cierre proyectado</span><span class="big" style="font-size:22px">${fmt(fin)}</span></div>
+  </div>
+ </section>
+ <section class="sec">
+  <div class="sh"><h2>Avance por hito</h2>${S.canWrite?'<button class="btn pri sm" data-a="addH">+ Hito</button>':''}</div>
+  ${hs.length?gantt(hs):`<div class="empty"><b>Aún no hay hitos</b>${S.canWrite?'Agrega los hitos del plano con “+ Hito”: responsable, fechas estimadas y porcentaje de avance.':'Los hitos aparecerán aquí cuando TORUS los registre.'}</div>`}
+  ${hs.length?'<p class="note">Toca un hito para actualizar su avance, sus fechas y subir fotos de respaldo. La línea naranja marca hoy; la franja roja rayada indica cuánto se corre un hito por tareas abiertas.</p>':''}
+ </section>
+ ${sel?detalle(sel,W):''}`;
+}
+function gantt(hs){
+ const ds=hs.flatMap(h=>[h.inicio,h.fin]).filter(Boolean).sort();
+ let a=D(ds[0]||today()),b=D(ds[ds.length-1]||today());
+ a=new Date(a.getFullYear(),a.getMonth(),1);b=new Date(b.getFullYear(),b.getMonth()+1,1);
+ if(b-a<864e5*60)b=new Date(a.getFullYear(),a.getMonth()+2,1);
+ const span=b-a,X=s=>Math.max(0,Math.min(100,(D(s)-a)/span*100));
+ const ticks=[];for(let d=new Date(a);d<b;d=new Date(d.getFullYear(),d.getMonth()+1,1))ticks.push(d);
+ const tk=ticks.map(d=>`<span class="tick" style="left:${(d-a)/span*100}%">${MES[d.getMonth()]}${d.getMonth()===0||d===ticks[0]?' '+String(d.getFullYear()).slice(2):''}</span>`).join('');
+ const tl0=ticks.map(d=>`<span class="tick" style="left:${(d-a)/span*100}%"></span>`).join(''),tl=today(),tx=D(tl)>=a&&D(tl)<=b?`<span class="today" style="left:${X(tl)}%"></span>`:'';
+ return `<div class="gt"><div class="gh" style="border-right:0"></div><div class="gh">${tk}</div>
+ ${hs.map(h=>{const[c,l]=est(h),p=Math.max(0,Math.min(100,+h.avance||0));
+  const bar=h.inicio&&h.fin?(()=>{const l0=X(h.inicio),w=Math.max(1.5,X(h.fin)-l0);const pr=proy(h),ext=pr>h.fin?`<span class="ext" style="left:${X(h.fin)}%;width:${X(pr)-X(h.fin)}%" title="Se corre por tareas abiertas hasta ${fmt(pr)}"></span>`:'';return`${ext}<span class="bar ${c}" style="left:${l0}%;width:${w}%"><i style="width:${p}%"></i></span><span class="pct" style="left:calc(${Math.min(Math.max(l0+w,pr>h.fin?X(pr):0),92)}% + 6px)">${p}%</span>`})():`<span class="pct" style="left:6px;color:var(--mu)">${p}% · sin fechas</span>`;
+  return`<div class="gr${S.sel===h.id?' gsel':''}"><button class="gl" data-a="sel" data-id="${esc(h.id)}"><span class="num" style="background:var(--${c==='ok'?'ok':c==='run'?'wat':c==='late'?'cr':'mu'})">${esc(h.num)}</span><span><b>${esc(h.titulo||'Hito sin nombre')}</b><span>${esc(aName(h.actor))} · ${fmt(h.fin)}</span> <span class="chip s-${c}">${l}</span></span></button>
+  <div class="gc">${tl0}${tx}${bar}</div></div>`}).join('')}</div>`;
+}
+function tStart(t){const d=S.tareas[t.depende];let st=t.inicio||(d&&d.fecha)||(t.creado?t.creado.slice(0,10):today());if(t.fecha&&st>t.fecha)st=t.fecha;return st}
+function rutaGantt(R){
+ const open=tList().filter(t=>!cerrada(t)&&t.fecha),hs=hList();
+ const ds=[...hs.flatMap(h=>[h.inicio,h.fin,proy(h)]),...open.flatMap(t=>[tStart(t),t.fecha]),today()].filter(Boolean).sort();
+ let a=D(ds[0]),b=D(ds[ds.length-1]);a=new Date(a.getFullYear(),a.getMonth(),1);b=new Date(b.getFullYear(),b.getMonth()+1,1);
+ if(b-a<864e5*60)b=new Date(a.getFullYear(),a.getMonth()+2,1);
+ const span=b-a,X=v=>Math.max(0,Math.min(100,(D(v)-a)/span*100));
+ const ticks=[];for(let d=new Date(a);d<b;d=new Date(d.getFullYear(),d.getMonth()+1,1))ticks.push(d);
+ const tk=ticks.map((d,i)=>`<span class="tick" style="left:${(d-a)/span*100}%">${MES[d.getMonth()]}${d.getMonth()===0||i===0?' '+String(d.getFullYear()).slice(2):''}</span>`).join('');
+ const tl0=ticks.map(d=>`<span class="tick" style="left:${(d-a)/span*100}%"></span>`).join(''),tx=`<span class="today" style="left:${X(today())}%"></span>`;
+ const deps=id=>open.filter(x=>x.depende===id).length;
+ const row=t=>{const c=R.crit.has(t.id),e=norm(t),cl=c?'late':e==='En espera de tercero'?'amb':e==='Por iniciar'?'wait pend':'run',st=tStart(t),l0=X(st),w=Math.max(1.2,X(t.fecha)-l0),n=deps(t.id),dd=S.tareas[t.depende];
+  return`<div class="gr"><div class="gl sub"><span><b>${esc(t.texto||'Tarea')}</b><span>${esc(aName(t.actor))} · ${esc(e)} · entrega ${fmt(t.fecha)}${dd?` · después de “${esc((dd.texto||'').slice(0,30))}”`:''}</span>${c?` <span class="chip s-late">${esc(why(t))}</span>`:''}${n?` <span class="chip int">bloquea ${n}</span>`:''}</span></div>
+  <div class="gc">${tl0}${tx}<span class="bar ${cl}" style="left:${l0}%;width:${w}%"><i style="width:${cl.includes('pend')?0:100}%"></i></span><span class="pct" style="left:calc(${Math.min(l0+w,90)}% + 6px);font-weight:500">${esc(aName(t.actor).split(/[ (,]/)[0])}</span></div></div>`};
+ const grupos=[...hs.map(h=>({h,ts:open.filter(t=>t.hito===h.id)})),{h:null,ts:open.filter(t=>!S.hitos[t.hito])}].filter(g=>g.h||g.ts.length);
+ return `<p class="note">Cada hito con sus tareas abiertas. Rojo: crítica. Ámbar: en espera de un tercero. Azul: en curso. Punteado: por iniciar. La franja rayada es lo que se corre el hito.</p>
+ <div class="gt"><div class="gh" style="border-right:0"></div><div class="gh">${tk}</div>
+ ${grupos.map(({h,ts})=>{const sorted=ts.sort((x,y)=>tStart(x).localeCompare(tStart(y)));
+  if(!h)return`<div class="gr"><div class="gl"><span><b>Tareas generales</b></span></div><div class="gc">${tl0}${tx}</div></div>`+sorted.map(row).join('');
+  const[c]=est(h),pr=proy(h),hb=h.inicio&&h.fin?`${pr>h.fin?`<span class="ext" style="left:${X(h.fin)}%;width:${X(pr)-X(h.fin)}%"></span>`:''}<span class="bar ${c}" style="left:${X(h.inicio)}%;width:${Math.max(1.5,X(h.fin)-X(h.inicio))}%"><i style="width:${+h.avance||0}%"></i></span>`:'';
+  return`<div class="gr"><button class="gl" data-a="sel" data-id="${esc(h.id)}"><span class="num" style="background:var(--${c==='ok'?'ok':c==='run'?'wat':c==='late'?'cr':'mu'})">${esc(h.num)}</span><span><b>${esc(h.titulo||'Hito')}</b><span>Termina ${fmt(pr)}${pr>h.fin&&h.fin?` · <b style="color:var(--cr)">se corre ${Math.round((D(pr)-D(h.fin))/864e5)} días</b>`:''}${pr&&pr===R.fin?' · <b>define el cierre</b>':''}</span></span></button><div class="gc">${tl0}${tx}${hb}</div></div>`+sorted.map(row).join('')}).join('')}</div>`;
+}
+function cuellos(R){
+ const open=tList().filter(t=>!cerrada(t));
+ const carga=actores().map(a=>{const ts=open.filter(t=>t.actor===a.key);return{a,n:ts.length,c:ts.filter(t=>R.crit.has(t.id)).length,e:ts.filter(t=>norm(t)==='En espera de tercero').length}}).filter(x=>x.n);
+ const max=Math.max(1,...carga.map(x=>x.n));
+ const bloq=open.map(t=>({t,n:open.filter(x=>x.depende===t.id).length})).filter(x=>x.n).sort((x,y)=>y.n-x.n);
+ return `<div class="sh" style="margin-top:6px"><h2 style="font-size:17px">Posibles cuellos de botella</h2></div>
+ ${carga.length?`<div class="bn">${carga.sort((x,y)=>y.c-x.c||y.n-x.n).map(x=>`<div><span>${esc(x.a.nombre)}</span><span class="meter" title="${x.n} abiertas, ${x.c} críticas"><i style="width:${x.n/max*100}%"></i><b style="width:${x.c/max*100}%"></b></span><span class="note">${x.n} abiertas${x.c?` · <b style="color:var(--cr)">${x.c} crít.</b>`:''}${x.e?` · ${x.e} esp.`:''}</span></div>`).join('')}</div>
+ <p class="note">Tareas abiertas por integrante; en rojo, las críticas. Quien concentra más tareas críticas es el primer cuello de botella.</p>`:''}
+ ${bloq.length?`<div class="log">${bloq.map(({t,n})=>`<div><span class="tx"><b>${esc(t.texto||'Tarea')}</b><br><span class="note">${esc(aName(t.actor))} · ${esc(norm(t))} · entrega ${fmt(t.fecha)}</span></span><span class="chip int">bloquea ${n} tarea${n>1?'s':''}</span></div>`).join('')}</div>`:''}`;
+}
+function detalle(h,W){
+ const fotos=h.fotos||[],ts=tList().filter(t=>t.hito===h.id);
+ return `<section class="sec det" id="det">
+  <div class="sh"><h2>Hito ${esc(h.num)} · ${esc(h.titulo||'sin nombre')}</h2><span class="chip s-${est(h)[0]}">${est(h)[1]}</span><button class="btn sm" data-a="close">Cerrar</button></div>
+  <div class="g3">
+   <label class="f"><span class="lbl">Nombre del hito</span><input type="text" data-f="h.titulo" value="${esc(h.titulo)}"${W}></label>
+   <label class="f"><span class="lbl">Responsable</span>${actSel(h.actor,'h.actor',W)}</label>
+   <label class="f"><span class="lbl">Inicio estimado</span><input type="date" data-f="h.inicio" value="${esc(h.inicio)}"${W}></label>
+   <label class="f"><span class="lbl">Fin estimado</span><input type="date" data-f="h.fin" value="${esc(h.fin)}"${W}></label>
+  </div>
+  <div class="f"><span class="lbl">Avance</span><div class="rng"><input type="range" min="0" max="100" step="5" value="${+h.avance||0}" data-f="h.avance" aria-label="Porcentaje de avance"${W}><output id="out">${+h.avance||0}%</output></div></div>
+  <label class="f"><span class="lbl">Último avance (qué se hizo, qué sigue)</span><textarea rows="3" data-f="h.nota"${W}>${esc(h.nota)}</textarea></label>
+  ${h.actualizado?`<p class="note">Actualizado ${esc(new Date(h.actualizado).toLocaleString('es-GT',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>`:''}
+  <div class="sh"><h2 style="font-size:17px">Fotos y documentación (${fotos.length})</h2></div>
+  ${S.canWrite&&S.assets?`<label class="drop" for="fotoIn"><b>${S.busy.foto?`<span class="spin"></span> Subiendo ${esc(S.busy.foto)}…`:'+ Subir fotos de este hito'}</b><span class="note">Desde el teléfono o la computadora. Se reducen a 1600 px.</span><input type="file" id="fotoIn" accept="image/*" multiple></label>`:''}
+  ${fotos.length?`<div class="ph-grid">${fotos.map(f=>`<div class="shot"><div class="im" role="img" aria-label="${esc(f.caption||'Foto')}" style="background-image:url('${esc(blob(f.assetId))}')" data-a="lb" data-id="${esc(f.assetId)}" data-cap="${esc(f.caption)}"></div>
+   <p><input type="text" data-f="h.fotos.${esc(f.id)}.caption" value="${esc(f.caption)}" placeholder="Descripción"${W} style="font-size:13px;padding:4px 6px"></p>
+   <p class="note">${fmt(f.fecha)} · ${esc(aName(f.actor))}${S.canWrite?` · <button class="btn sm dan" data-a="delFoto" data-id="${esc(f.id)}" style="min-height:24px;padding:0 6px">${S.armed==='f'+f.id?'¿Quitar?':'Quitar'}</button>`:''}</p></div>`).join('')}</div>`:'<p class="note">Sin fotos todavía.</p>'}
+  ${ts.length?`<p class="note">Tareas abiertas ligadas a este hito: ${ts.filter(t=>!cerrada(t)).length}. <button class="btn sm" data-tab="tareas">Ver pendientes</button></p>`:''}
+  ${S.canWrite?`<div class="sh">${S.cfg?.plano?`<button class="btn sm" data-a="place" data-id="${esc(h.id)}">${h.x!=null?'Mover en el plano':'Ubicar en el plano'}</button>`:''}<button class="btn sm" data-a="addT" data-id="${esc(h.id)}">+ Pendiente de este hito</button><span style="flex:1"></span>${S.admin?`<button class="btn sm dan" data-a="delH" data-id="${esc(h.id)}">${S.armed==='h'+h.id?'¿Eliminar hito?':'Eliminar hito'}</button>`:''}</div>`:''}
+ </section>`;
+}
+
+/* ===== Reportar avance (formulario para el celular) ===== */
+function paneReportar(){
+ const r=S.rf,hs=hList(),h=S.hitos[r.hito];
+ const av=r.avance??(h?+h.avance||0:0);
+ const reps=Object.values(S.reportes).sort((a,b)=>(b.creado||'').localeCompare(a.creado||''));
+ const pendDrive=reps.reduce((n,x)=>n+(x.fotos||[]).filter(f=>!f.driveId).length,0);
+ if(!S.canWrite)return `<section class="sec form"><div class="empty"><b>Tu acceso es de solo lectura</b>Pídele a TORUS una clave de integrante para reportar avances.</div></section>`;
+ return `<section class="sec form">
+  <div class="sh"><h2>Reportar avance</h2></div>
+  <p class="note">Llena esto desde el celular cada vez que avances: elige tu nombre y el hito, mueve el porcentaje y toma las fotos.</p>
+  <label class="f"><span class="lbl">¿Quién reporta?</span>${actSel(r.actor,'','','Elige tu nombre…','data-r="actor"')}</label>
+  <label class="f"><span class="lbl">Hito</span><select data-r="hito"><option value="">Avance general (sin hito)</option>${hs.map(x=>`<option value="${esc(x.id)}"${x.id===r.hito?' selected':''}>${esc(x.num+'. '+(x.titulo||'Hito'))}</option>`).join('')}</select></label>
+  ${h?`<div class="f"><span class="lbl">Porcentaje de avance del hito</span><div class="rng"><input type="range" min="0" max="100" step="5" value="${av}" data-r="avance" aria-label="Porcentaje de avance"><output id="rOut">${av}%</output></div><span class="note">Antes: ${+h.avance||0}%</span></div>
+  <label class="f"><span class="lbl">Fecha estimada para terminar</span><input type="date" data-r="fin" value="${esc(r.fin||h.fin||'')}"></label>`:''}
+  <label class="f"><span class="lbl">¿Qué se hizo y qué sigue?</span><textarea rows="4" data-r="nota" placeholder="Ej.: Se instaló la tubería del tramo norte. Falta la conexión al tanque.">${esc(r.nota)}</textarea></label>
+  <div class="f"><span class="lbl">Fotos</span>
+   <label class="cam" for="rFotos"><b>Tomar o elegir fotos</b><span>Puedes elegir varias. Se envían con el reporte.</span><input type="file" id="rFotos" accept="image/*" multiple></label>
+   ${r.files.length?`<div class="thumbs">${r.files.map((f,i)=>`<div style="background-image:url('${f.url}')"><button data-a="rmF" data-id="${i}" aria-label="Quitar foto">×</button></div>`).join('')}</div>`:''}</div>
+  <label class="f"><span class="lbl">¿Hay algo pendiente de otra persona? (opcional)</span><textarea rows="2" data-r="pend" placeholder="Ej.: Falta que la municipalidad autorice la conexión.">${esc(r.pend)}</textarea></label>
+  ${r.pend?`<label class="f"><span class="lbl">¿De quién depende?</span>${actSel(r.pendActor,'','','Elige responsable…','data-r="pendActor"')}</label>`:''}
+  <button class="btn pri big" data-a="enviar"${S.busy.env?' disabled':''}>${S.busy.env?`<span class="spin"></span> ${esc(S.busy.env)}`:'Enviar avance'}</button>
+ </section>
+ ${r.actor?misTareas(r.actor):''}
+ <section class="sec form">
+  <div class="sh"><h2 style="font-size:17px">Reportes recibidos</h2>${S.admin&&S.mcp&&pendDrive?`<button class="btn sm" data-a="toDrive"${S.busy.drive?' disabled':''}>${S.busy.drive?`<span class="spin"></span> ${esc(S.busy.drive)}`:`Copiar ${pendDrive} foto${pendDrive>1?'s':''} a Drive`}</button>`:''}</div>
+  ${S.admin?`<p class="note">Las fotos se guardan directo en la <a href="https://drive.google.com/drive/folders/${DRIVE_ROOT}" target="_blank" rel="noopener">carpeta de Drive</a>, en la subcarpeta de quien reporta.</p>`:''}
+  ${reps.length?`<div class="log">${reps.slice(0,15).map(x=>{const hh=S.hitos[x.hito];return`<div><span class="tx"><b>${esc(aName(x.actor))}</b> · ${hh?esc('Hito '+hh.num+' → '+x.avance+'%'):'General'}<br><span class="note">${esc(x.nota||'')}</span></span><span class="note" style="white-space:nowrap">${esc(new Date(x.creado).toLocaleString('es-GT',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}<br>${(x.fotos||[]).length} foto${(x.fotos||[]).length!==1?'s':''}${(x.fotos||[]).length&&(x.fotos||[]).every(f=>f.driveId)?' · en Drive':''}</span></div>`}).join('')}</div>`:'<p class="note">Aún no hay reportes.</p>'}
+ </section>`;
+}
+function misTareas(k){
+ const ts=tList().filter(t=>t.actor===k&&!cerrada(t)),otras=tList().filter(t=>t.asignadoPor===k&&t.actor!==k&&!cerrada(t)),hs=hList(),c=ruta().crit,n=S.nt;
+ const hSel=(v,at)=>`<select ${at}><option value="">General</option>${hs.map(h=>`<option value="${esc(h.id)}"${h.id===v?' selected':''}>${esc(h.num+'. '+(h.titulo||''))}</option>`).join('')}</select>`;
+ const para=n.para||k;
+ return `<section class="sec form"><div class="sh"><h2 style="font-size:17px">Nueva tarea</h2></div>
+  <p class="note">Escribe una tarea que tú vas a hacer, o asígnasela a otro integrante.</p>
+  <label class="f"><span class="lbl">Tarea</span><textarea rows="2" data-n="texto" placeholder="Ej.: Pedir cotización de bomba sumergible">${esc(n.texto)}</textarea></label>
+  <div class="g3"><label class="f"><span class="lbl">¿Quién la hace?</span><select data-n="para">${actores().map(a=>`<option value="${esc(a.key)}"${a.key===para?' selected':''}>${a.key===k?'Yo ('+esc(a.nombre)+')':esc(a.nombre)}</option>`).join('')}</select></label>
+  <label class="f"><span class="lbl">Inicio estimado</span><input type="date" data-n="inicio" value="${esc(n.inicio||'')}"></label>
+  <label class="f"><span class="lbl">Entrega estimada</span><input type="date" data-n="fecha" value="${esc(n.fecha)}"></label>
+  <label class="f"><span class="lbl">Estado</span><select data-n="estado">${ESTADOS.map(x=>`<option${x===n.estado?' selected':''}>${x}</option>`).join('')}</select></label>
+  <label class="f"><span class="lbl">Hito</span>${hSel(n.hito,'data-n="hito"')}</label></div>
+  <button class="btn pri big" data-a="nuevaT">${para===k?'Agregar a mis tareas':'Asignar a '+esc(aName(para))}</button>
+ </section>
+ <section class="sec form"><div class="sh"><h2 style="font-size:17px">Mis tareas (${ts.length})</h2></div>
+  <p class="note">Actualiza la entrega estimada y el estado cuando cambien: alimentan la ruta crítica.</p>
+  ${ts.length?ts.map(t=>`<div class="sec" style="padding:12px;gap:8px">
+   <textarea rows="2" data-f="t.${esc(t.id)}.texto">${esc(t.texto)}</textarea>
+   ${t.asignadoPor&&t.asignadoPor!==k?`<span class="note">Asignada por ${esc(aName(t.asignadoPor))}</span>`:''}
+   <div class="g3"><label class="f"><span class="lbl">Inicio</span><input type="date" data-f="t.${esc(t.id)}.inicio" value="${esc(t.inicio)}"></label><label class="f"><span class="lbl">Entrega estimada</span><input type="date" data-f="t.${esc(t.id)}.fecha" value="${esc(t.fecha)}"></label>
+   <label class="f"><span class="lbl">Estado</span>${estSel(t,'')}</label>
+   <label class="f"><span class="lbl">Hito</span>${hSel(t.hito,`data-f="t.${esc(t.id)}.hito"`)}</label></div>
+   ${c.has(t.id)?`<span class="chip s-late">Crítica · ${esc(why(t))}</span>`:''}</div>`).join(''):'<p class="note">No tienes tareas abiertas.</p>'}
+ </section>
+ ${otras.length?`<section class="sec form"><div class="sh"><h2 style="font-size:17px">Asigné a otros (${otras.length})</h2></div>
+  <div class="log">${otras.map(t=>`<div><span class="tx"><b>${esc(t.texto||'Tarea')}</b><br><span class="note">${esc(aName(t.actor))} · entrega ${fmt(t.fecha)}</span></span><span class="chip ${c.has(t.id)?'s-late':cerrada(t)?'s-ok':'s-run'}">${esc(norm(t))}</span></div>`).join('')}</div></section>`:''}`;
+}
+function nuevaT(){
+ const k=S.rf.actor,n=S.nt;if(!k){toast('Primero elige quién reporta.');return}
+ if(!n.texto.trim()){toast('Escribe la tarea.');return}
+ const t={id:'t'+uid(),texto:n.texto.trim(),actor:n.para||k,asignadoPor:k,hito:n.hito||'',inicio:n.inicio||'',fecha:n.fecha||'',estado:n.estado||'Por iniciar',creado:new Date().toISOString()};
+ S.tareas[t.id]=t;saveT(t);S.nt={texto:'',para:'',inicio:'',fecha:'',hito:'',estado:'Por iniciar'};render();
+ toast(t.actor===k?'Tarea agregada a tus tareas.':'Tarea asignada a '+aName(t.actor)+'.');
+}
+async function enviar(){
+ const r=S.rf;if(!r.actor){toast('Elige quién reporta.');return}
+ if(!r.nota.trim()&&!r.files.length&&r.avance==null){toast('Escribe qué se hizo o agrega fotos.');return}
+ const h=S.hitos[r.hito];const fotos=[];
+ try{
+  for(let i=0;i<r.files.length;i++){S.busy.env=`Subiendo foto ${i+1} de ${r.files.length}`;render();
+   const b=await resize(r.files[i].file,1600);if(!b)continue;const up=await S.assets.upload(b,{actor:r.actor,nombre:`${today().replace(/-/g,'')}_${h?'Hito-'+h.num:'General'}_${pad(i+1)}.jpg`});
+   fotos.push({id:uid(),assetId:up.id,caption:'',fecha:today(),actor:r.actor})}
+  S.busy.env='Guardando…';render();
+  const now=new Date().toISOString();
+  if(h){if(r.avance!=null)h.avance=r.avance;if(r.fin)h.fin=r.fin;if(r.nota.trim())h.nota=r.nota.trim();(h.fotos||=[]).push(...fotos);h.actualizado=now;saveH(h)}
+  const rep={id:'r'+uid(),actor:r.actor,hito:r.hito||'',avance:h?(r.avance??(+h.avance||0)):null,nota:r.nota.trim(),fotos:fotos.map(f=>({assetId:f.assetId,driveId:f.assetId})),creado:now};
+  S.reportes[rep.id]=rep;await S.db.doc('reportes/'+rep.id).set(clone(rep));
+  if(r.pend.trim()){const t={id:'t'+uid(),texto:r.pend.trim(),actor:r.pendActor||'',hito:r.hito||'',fecha:'',estado:'Por iniciar',creado:now,origen:'Reporte de '+aName(r.actor)};S.tareas[t.id]=t;saveT(t)}
+  r.files.forEach(f=>URL.revokeObjectURL(f.url));
+  S.rf={actor:r.actor,hito:'',avance:null,fin:'',nota:'',pend:'',pendActor:'',files:[]};
+  toast('Avance enviado. ¡Gracias!');
+ }catch(e){toast(e?.code==='quota_exceeded'?'No hay espacio para más fotos.':'No se pudo enviar. Revisa la conexión y vuelve a intentar.')}
+ S.busy.env=null;render();scrollTo(0,0);
+}
+function b64(blob){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)})}
+async function toDrive(){
+ if(!S.mcp||!S.admin)return;const reps=Object.values(S.reportes).filter(x=>(x.fotos||[]).some(f=>!f.driveId));
+ const total=reps.reduce((n,x)=>n+x.fotos.filter(f=>!f.driveId).length,0);let k=0,ok=0;
+ try{for(const rep of reps){const a=actores().find(x=>x.key===rep.actor),dest=a?.drive||DRIVE_ROOT,hh=S.hitos[rep.hito];
+  for(let i=0;i<rep.fotos.length;i++){const f=rep.fotos[i];if(f.driveId)continue;k++;S.busy.drive=`Copiando ${k} de ${total}`;soft();
+   const bl=await (await fetch(blob(f.assetId))).blob();
+   const name=`${rep.creado.slice(0,10).replace(/-/g,'')}_${hh?'Hito-'+hh.num:'General'}_${String(i+1).padStart(2,'0')}.jpg`;
+   const res=await S.mcp.callTool(GD,'create_file',{title:name,parentId:dest,base64Content:await b64(bl),contentMimeType:'image/jpeg',disableConversionToGoogleType:true},{cache:false});
+   f.driveId=res?.payload?.id||'ok';ok++;await S.db.doc('reportes/'+rep.id).set(clone(rep))}}
+  toast(`${ok} foto${ok!==1?'s':''} copiada${ok!==1?'s':''} a Drive.`)}
+ catch(e){const c=e?.code;toast(c==='server_not_connected'?'Conecta Google Drive en tu cuenta de Claude y vuelve a intentar.':c==='needs_reauth'?'Tu conexión con Google Drive venció. Reconéctala en Configuración → Conectores.':c==='not_in_manifest'||c==='approval_required'||c==='consent_required'?'Acepta el permiso para usar Google Drive y vuelve a presionar.':`Se copiaron ${ok}; las demás no se pudieron copiar. Intenta de nuevo.`)}
+ S.busy.drive=null;render();
+}
+
+/* ===== Tareas, estados y ruta crítica ===== */
+function paneTareas(){
+ const W=S.canWrite?'':' disabled',R=ruta();
+ let ls=tList();const f=S.filtro;
+ if(f==='abiertas')ls=ls.filter(t=>!cerrada(t));else if(f==='criticas')ls=ls.filter(t=>R.crit.has(t.id));else if(f!=='todas')ls=ls.filter(t=>t.actor===f&&!cerrada(t));
+ const fb=(k,l)=>`<button class="btn sm" data-a="filtro" data-v="${esc(k)}" aria-pressed="${f===k}">${esc(l)}</button>`;
+ const hs=hList(),ab=tList().filter(t=>!cerrada(t));
+ const venc=ab.filter(t=>t.fecha&&t.fecha<today()).length,esp=ab.filter(t=>norm(t)==='En espera de tercero').length;
+ return `<section class="sec">
+  <div class="sh"><h2>Ruta crítica</h2><span class="chip int">Interno · no se publica en la web</span></div>
+  <div class="kpis">
+   <div><span class="lbl">Cierre proyectado</span><span class="big" style="font-size:22px">${fmt(R.fin)}</span></div>
+   <div><span class="lbl">Tareas críticas</span><span class="big" style="${R.crit.size?'color:var(--cr)':''}">${R.crit.size}</span></div>
+   <div><span class="lbl">Vencidas</span><span class="big">${venc}</span></div>
+   <div><span class="lbl">En espera de tercero</span><span class="big">${esp}</span></div>
+  </div>
+  ${R.hs.length?rutaGantt(R)+cuellos(R):'<p class="note">Agrega hitos y tareas con fecha para calcular la ruta crítica.</p>'}
+  <p class="note">Una tarea es crítica si está vencida, si termina después de la fecha de su hito, si depende de otra que termina más tarde, o si es la que define la fecha de cierre. Las resueltas y canceladas no cuentan.</p>
+ </section>
+ <section class="sec">
+  <div class="sh"><h2>Tareas y pendientes</h2>${S.canWrite?'<button class="btn pri sm" data-a="addT">+ Tarea</button>':''}</div>
+  <p class="note">Cada integrante registra lo que está haciendo, con su fecha estimada de entrega y su estado. Lo que depende de otro se liga en “Depende de”.</p>
+  <div class="filters">${fb('abiertas','Abiertas')}${fb('criticas','Críticas')}${actores().map(a=>fb(a.key,a.nombre.split(' ')[0])).join('')}${fb('todas','Todas')}</div>
+  ${ls.length?`<div class="scroll"><table class="stack"><thead><tr><th style="min-width:230px">Tarea</th><th>Responsable</th><th>Hito</th><th>Inicio</th><th>Entrega estimada</th><th>Estado</th><th>Depende de</th><th></th></tr></thead><tbody>
+  ${ls.map(t=>{const v=!cerrada(t)&&t.fecha&&t.fecha<today(),c=R.crit.has(t.id);return`<tr class="${cerrada(t)?'done':''}">
+   <td><textarea rows="2" data-f="t.${esc(t.id)}.texto"${W}>${esc(t.texto)}</textarea>${t.asignadoPor&&t.asignadoPor!==t.actor?`<span class="note">Asignada por ${esc(aName(t.asignadoPor))}</span> `:''}${c?`<span class="chip s-late" title="${esc(why(t))}">Crítica · ${esc(why(t))}</span>`:''}</td>
+   <td>${actSel(t.actor,`t.${t.id}.actor`,W)}</td>
+   <td><select data-f="t.${esc(t.id)}.hito"${W}><option value="">General</option>${hs.map(h=>`<option value="${esc(h.id)}"${h.id===t.hito?' selected':''}>${esc(h.num+'. '+(h.titulo||''))}</option>`).join('')}</select></td>
+   <td><input type="date" data-f="t.${esc(t.id)}.inicio" value="${esc(t.inicio)}"${W}></td>
+   <td><input type="date" data-f="t.${esc(t.id)}.fecha" value="${esc(t.fecha)}"${W} style="${v?'border-color:var(--cr);color:var(--cr)':''}"></td>
+   <td>${estSel(t,W)}</td>
+   <td><select data-f="t.${esc(t.id)}.depende"${W}><option value="">—</option>${tList().filter(x=>x.id!==t.id).map(x=>`<option value="${esc(x.id)}"${x.id===t.depende?' selected':''}>${esc((x.texto||'Tarea').slice(0,40))}</option>`).join('')}</select></td>
+   <td>${S.admin?`<button class="btn sm dan" data-a="delT" data-id="${esc(t.id)}">${S.armed==='t'+t.id?'¿Borrar?':'×'}</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`
+  :`<div class="empty"><b>Sin tareas en este filtro</b>${S.canWrite?'Registra una con “+ Tarea”.':''}</div>`}
+ </section>`;
+}
+
+/* ===== acciones ===== */
+function setField(el,re){
+ if(!S.canWrite)return;const ps=el.dataset.f.split('.'),sc=ps.shift();let root,sv;
+ if(sc==='h'){root=S.hitos[S.sel];sv=()=>{root.actualizado=new Date().toISOString();saveH(root)}}
+ else{root=S.tareas[ps.shift()];sv=()=>saveT(root)}
+ if(!root)return;let o=root;
+ for(let i=0;i<ps.length-1;i++){const k=ps[i];o=Array.isArray(o)?o.find(x=>x.id===k):(o[k]??={});if(!o)return}
+ const k=ps[ps.length-1];o[k]=el.type==='range'?+el.value:el.value;
+ if(el.type==='range'){const out=$('#out');if(out)out.textContent=el.value+'%'}
+ sv();if(re)render();
+}
+document.addEventListener('input',e=>{const nn=e.target.closest('[data-n]');if(nn){S.nt[nn.dataset.n]=nn.value;return}const rr=e.target.closest('[data-r]');if(rr){const k=rr.dataset.r;S.rf[k]=k==='avance'?+rr.value:rr.value;if(k==='avance'){const o=$('#rOut');if(o)o.textContent=rr.value+'%'}return}
+ const el=e.target.closest('[data-f]');if(el&&el.tagName!=='SELECT')setField(el,false)});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='planoIn')return upPlano(el.files[0],S.slide);
+ if(el.id==='aereaIn')return upPlano(el.files[0],'aerea');
+ if(el.id==='fotoIn'){upFotos([...el.files]);el.value='';return}
+ if(el.id==='rFotos'){for(const f of el.files)if(/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name))S.rf.files.push({file:f,url:URL.createObjectURL(f)});el.value='';render();return}
+ const nn=el.closest('[data-n]');if(nn){S.nt[nn.dataset.n]=nn.value;if(nn.dataset.n==='para')render();return}
+ const rr=el.closest('[data-r]');if(rr){const k=rr.dataset.r;S.rf[k]=k==='avance'?+rr.value:rr.value;if(k==='actor')LS.set('agua.yo',rr.value);if(k==='hito'){S.rf.avance=null;S.rf.fin=''}if(rr.tagName==='SELECT')render();return}
+ const f=el.closest('[data-f]');if(f&&(f.tagName==='SELECT'||f.type==='date'||f.type==='range'))setField(f,true);
+});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.plan,.pz,.shot,.lb'))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.closest('.plan,.shot,.lb'))e.preventDefault()});
+document.addEventListener('click',e=>{
+ const pl=e.target.closest('#plan');
+ if(pl&&S.placing&&!e.target.closest('.pin')){const r=pl.getBoundingClientRect(),h=S.hitos[S.placing];
+  h.x=+((e.clientX-r.left)/r.width*100).toFixed(2);h.y=+((e.clientY-r.top)/r.height*100).toFixed(2);S.placing=null;saveH(h);render();return}
+ const tb=e.target.closest('.tab[data-tab]');if(tb){S.tab=tb.dataset.tab;LS.set('tab.agua',S.tab);render();scrollTo(0,0);return}
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const a=b.dataset.a,id=b.dataset.id;if(!['delH','delT','delFoto'].includes(a))S.armed=null;
+ ({
+  sel:()=>{S.sel=id;if(S.tab!=='info'){S.tab='info';LS.set('tab.agua','info')}render();$('#det')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})},
+  close:()=>{S.sel=null;render()},
+  place:()=>{S.placing=id;render();$('#plan')?.scrollIntoView({block:'center'})},
+  cancelPlace:()=>{S.placing=null;render()},
+  addH:()=>{const n=hList().reduce((m,h)=>Math.max(m,+h.num||0),0)+1;const h={id:'h'+uid(),num:n,titulo:'',actor:'',inicio:'',fin:'',avance:0,nota:'',fotos:[],x:null,y:null,actualizado:new Date().toISOString()};
+   S.hitos[h.id]=h;S.sel=h.id;saveH(h);render();setTimeout(()=>$('#det input')?.focus(),50)},
+  delH:()=>{if(S.armed!=='h'+id){S.armed='h'+id;render();return}S.armed=null;delete S.hitos[id];S.sel=null;S.db.doc('hitos/'+id).delete().catch(()=>toast('No se pudo eliminar.'));render()},
+  addT:()=>{const t={id:'t'+uid(),texto:'',actor:'',hito:id||'',fecha:'',estado:'Por iniciar',actor:b.dataset.actor||'',creado:new Date().toISOString()};S.tareas[t.id]=t;saveT(t);if(!b.dataset.actor)S.tab='tareas';S.filtro='abiertas';render();setTimeout(()=>document.querySelector(`[data-f="t.${t.id}.texto"]`)?.focus(),50)},
+  delT:()=>{if(S.armed!=='t'+id){S.armed='t'+id;render();return}S.armed=null;delete S.tareas[id];S.db.doc('tareas/'+id).delete().catch(()=>toast('No se pudo borrar.'));render()},
+  delFoto:()=>{if(S.armed!=='f'+id){S.armed='f'+id;render();return}S.armed=null;const h=S.hitos[S.sel];h.fotos=(h.fotos||[]).filter(f=>f.id!==id);saveH(h);render()},
+  filtro:()=>{S.filtro=b.dataset.v;render()},
+  slide:()=>{S.slide=b.dataset.v;LS.set('agua.slide',S.slide);render()},
+  slideStep:()=>stepSlide(+b.dataset.v),
+  zoom:()=>{const v=+b.dataset.v;setZoom(v===0?1:S.zoom*(v>0?1.5:1/1.5))},
+  nuevaT:()=>nuevaT(),
+  rmF:()=>{const f=S.rf.files.splice(+id,1)[0];if(f)URL.revokeObjectURL(f.url);render()},
+  enviar:()=>enviar(),toDrive:()=>toDrive(),
+  lb:()=>{const l=$('#lb');l.innerHTML=`<div><div class="im" style="background-image:url('${esc(blob(id))}')"></div><p></p></div>`;l.querySelector('p').textContent=b.dataset.cap||'';l.hidden=false},
+ })[a]?.();
+});
+$('#lb').addEventListener('click',()=>$('#lb').hidden=true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lb').hidden=true;if(S.placing){S.placing=null;render()}}});
+
+function stepSlide(d){const ks=['plano',...(S.cfg?.aerea?['aerea']:[])];if(ks.length<2)return;S.slide=ks[(ks.indexOf(S.slide)+d+ks.length)%ks.length];LS.set('agua.slide',S.slide);render()}
+document.addEventListener('keydown',e=>{if(S.tab!=='info'||typing()||/SELECT|INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowRight')stepSlide(1);else if(e.key==='ArrowLeft')stepSlide(-1)});
+{let sw=null;document.addEventListener('touchstart',e=>{if(e.touches.length===1&&S.zoom===1&&e.target.closest('#pz'))sw={x:e.touches[0].clientX,y:e.touches[0].clientY};else sw=null},{passive:true});
+document.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;sw=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)stepSlide(dx<0?1:-1)});}
+function setZoom(z,cx,cy){
+ const pz=$('#pz'),pl=$('#plan');if(!pz||!pl)return;
+ z=Math.max(1,Math.min(5,Math.round(z*4)/4));if(z===S.zoom)return;
+ const r=pz.getBoundingClientRect(),ox=cx??r.width/2,oy=cy??r.height/2;
+ const fx=(pz.scrollLeft+ox)/pl.offsetWidth,fy=(pz.scrollTop+oy)/pl.offsetHeight;
+ S.zoom=z;pl.style.width=z*100+'%';const zv=$('#zv');if(zv)zv.textContent=Math.round(z*100)+'%';
+ pz.scrollLeft=fx*pl.offsetWidth-ox;pz.scrollTop=fy*pl.offsetHeight-oy;
+}
+document.addEventListener('dblclick',e=>{const pz=e.target.closest('#pz');if(!pz||S.placing||e.target.closest('.pin'))return;const r=pz.getBoundingClientRect();setZoom(S.zoom>=4?1:S.zoom*2,e.clientX-r.left,e.clientY-r.top)});
+document.addEventListener('wheel',e=>{const pz=e.target.closest('#pz');if(!pz||!e.ctrlKey)return;e.preventDefault();const r=pz.getBoundingClientRect();setZoom(S.zoom*(e.deltaY<0?1.25:0.8),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+{let pd=null;document.addEventListener('pointerdown',e=>{const pz=e.target.closest('#pz');if(pz&&e.pointerType==='mouse'&&S.zoom>1&&!S.placing&&!e.target.closest('.pin'))pd={pz,x:e.clientX,y:e.clientY,l:pz.scrollLeft,t:pz.scrollTop}});
+document.addEventListener('pointermove',e=>{if(pd){pd.pz.scrollLeft=pd.l-(e.clientX-pd.x);pd.pz.scrollTop=pd.t-(e.clientY-pd.y)}});
+document.addEventListener('pointerup',()=>pd=null);}
+{let t0=null;document.addEventListener('touchstart',e=>{if(e.touches.length===2&&e.target.closest('#pz')){const[a,b]=e.touches;t0={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:S.zoom}}},{passive:true});
+document.addEventListener('touchmove',e=>{if(t0&&e.touches.length===2){e.preventDefault();const[a,b]=e.touches,pz=$('#pz'),r=pz.getBoundingClientRect();setZoom(t0.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/t0.d,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top)}},{passive:false});
+document.addEventListener('touchend',()=>t0=null);}
+function loadImg(src){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src})}
+async function resize(file,max){const u=URL.createObjectURL(file);try{const im=await loadImg(u),k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+ const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}finally{URL.revokeObjectURL(u)}}
+async function upPlano(file,key='plano'){
+ if(!file||!S.assets||!S.owner)return;S.busy.plano=true;render();
+ try{const b=await resize(file,3200);const im=await loadImg(URL.createObjectURL(b));const r=await S.assets.upload(b,{destino:'plano',nombre:(key==='aerea'?'Foto aerea':'Plano base')+' '+today()+'.jpg'});S.cfg={...(S.cfg||{}),[key]:{assetId:r.id,w:im.naturalWidth,h:im.naturalHeight,subido:new Date().toISOString()}};if(key==='aerea')S.slide='aerea';saveCfg();toast(key==='aerea'?'Foto aérea cargada.':'Plano cargado. Ahora ubica cada hito en el plano.')}
+ catch(e){toast('No se pudo leer la imagen. Usa JPG o PNG (si el plano es PDF, expórtalo como imagen).')}
+ S.busy.plano=false;render();
+}
+async function upFotos(files){
+ const h=S.hitos[S.sel];if(!h||!files.length||!S.assets)return;let ok=0,bad=0;
+ for(let i=0;i<files.length;i++){S.busy.foto=(i+1)+' de '+files.length;render();
+  try{const b=await resize(files[i],1600);if(!b)throw 0;const r=await S.assets.upload(b,{actor:h.actor||S.yo||'',nombre:`${today().replace(/-/g,'')}_Hito-${h.num||''}_${pad(i+1)}.jpg`});
+   (h.fotos||=[]).push({id:uid(),assetId:r.id,caption:'',fecha:today(),actor:h.actor||''});ok++}
+  catch(e){bad++;if(e?.code==='quota_exceeded')break}}
+ h.actualizado=new Date().toISOString();saveH(h);S.busy.foto=null;render();
+ toast(`${ok} foto${ok!==1?'s':''} subida${ok!==1?'s':''}${bad?` · ${bad} no se pudieron leer (si son HEIC, envíalas como JPG)`:''}.`);
+}
+
+/* ===== Conexión con el servidor (Google Apps Script) ===== */
+async function api(op,o={}){
+ const r=await fetch(API,{method:'POST',body:JSON.stringify({op,clave:S.clave,...o})});
+ const j=await r.json();if(j&&j.error){const e=new Error(j.error);e.code=j.error==='clave'?'clave':j.error==='permiso'?'permission_denied':'x';throw e}return j}
+function mkDb(){
+ const subs=[];let docs={};
+ const emit=()=>subs.forEach(x=>{if(x.doc){const d=docs[x.doc];x.cb({exists:!!d,data:()=>d})}
+  else{const pre=x.col+'/';x.cb({docs:Object.keys(docs).filter(k=>k.startsWith(pre)).map(k=>({id:k.slice(pre.length),data:()=>docs[k]})),metadata:{}})}});
+ const pull=async()=>{try{const r=await api('todo');docs=r.docs||{};emit();setSave('')}catch(e){if(e.code==='clave')salir();else setSave('Sin conexión',true)}};
+ const db={doc:p=>({set:d=>api('set',{path:p,data:d}).then(()=>{docs[p]=clone(d)}),delete:()=>api('del',{path:p}).then(()=>{delete docs[p]}),onSnapshot:cb=>{subs.push({doc:p,cb})}}),
+  collection:c=>({onSnapshot:cb=>{subs.push({col:c,cb})}}),pull};
+ return db}
+const assets={async upload(b,o={}){const r=await api('subir',{b64:await b64(b),actor:o.actor||'',destino:o.destino||'',nombre:o.nombre||'foto.jpg'});IMG[r.id]=URL.createObjectURL(b);return{id:r.id}}};
+function salir(){try{localStorage.removeItem('agua.clave')}catch(e){}location.reload()}
+$('#salir').addEventListener('click',salir);
+document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();S.clave=$('#clave').value.trim();if(!S.clave)return;S.busy.login=true;render();
+ try{await boot(true)}catch(x){S.clave='';toast(x.code==='clave'?'Clave incorrecta.':'No se pudo conectar. Revisa la conexión.')}S.busy.login=false;render()});
+async function boot(throwErr){
+ if(!API||!S.clave){render();return}
+ let yo;try{yo=await api('yo')}catch(e){if(throwErr)throw e;if(e.code==='clave')LS.set('agua.clave','');else toast('No se pudo conectar. Revisa la conexión.');S.clave='';render();return}
+ LS.set('agua.clave',S.clave);$('#salir').hidden=false;
+ S.admin=S.owner=yo.rol==='admin';S.canWrite=true;S.yo=yo.actor||'';
+ if(S.yo){S.rf.actor=S.yo;LS.set('agua.yo',S.yo)}
+ if(!S.admin&&!LS.get('tab.agua'))S.tab='reportar';
+ const db=mkDb();Object.assign(S,{db,assets,mcp:null});
+ db.doc('config/proyecto').onSnapshot(s=>{if(!dirty.has('config/proyecto'))S.cfg=s.exists?clone(s.data()):S.cfg;S.loaded.cfg=true;soft()});
+ const sync=(col,store,k)=>db.collection(col).onSnapshot(s=>{const seen=new Set();
+  s.docs.forEach(d=>{seen.add(d.id);if(!dirty.has(col+'/'+d.id))store[d.id]=Object.assign(clone(d.data()),{id:d.id})});
+  Object.keys(store).forEach(id=>{if(!seen.has(id)&&!dirty.has(col+'/'+id))delete store[id]});
+  S.loaded[k]=true;soft()});
+ sync('hitos',S.hitos,'h');sync('tareas',S.tareas,'t');sync('reportes',S.reportes,'r');
+ await db.pull();setInterval(()=>{if(!document.hidden&&!dirty.size)db.pull()},30000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dirty.size)db.pull()});
+}
+S.clave=LS.get('agua.clave')||'';
+render();boot();
+}
+</script>
+</body></html>

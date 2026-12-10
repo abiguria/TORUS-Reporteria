@@ -17,3 +17,4 @@ Se actualiza desde la bitácora de obra con el botón **Publicar en sitio**.
 |---|---|
 | Remodelación Dunkin' Pasaje Rubio | `pasaje-rubio-7k4m/` |
 | Las Delicias Agua | `las-delicias-agua-8f33/` |
+| Las Delicias Agua · tablero de seguimiento (con clave, datos en Google Drive) | `las-delicias-tablero-e3eb0b/` |
